@@ -1,0 +1,71 @@
+#include <LedControl.h>
+
+int din = 9;
+int cs  = 10;
+int clk = 11;
+
+int ldr1 = A1;
+int ldr2 = A0;
+int ldr3 = A3;
+int ldr4 = A2;
+
+int encendido = 550; 
+
+LedControl lc = LedControl(din, clk, cs, 1);
+
+void setup() {
+  Serial.begin(9600);
+  lc.shutdown(0, false);       
+  lc.setIntensity(0, 2);       
+  lc.clearDisplay(0);          
+}
+
+void loop() {
+  int cuadro1 = analogRead(ldr1);
+  int cuadro2 = analogRead(ldr2);
+  int cuadro3 = analogRead(ldr3);
+  int cuadro4 = analogRead(ldr4);
+
+  Serial.print("A1 (C1): "); Serial.print(cuadro1);
+  Serial.print(" | A0 (C2): "); Serial.print(cuadro2);
+  Serial.print(" | A3 (C3): "); Serial.print(cuadro3);
+  Serial.print(" | A2 (C4): "); Serial.println(cuadro4);
+
+  byte matrizFinal[8] = {
+    B00000000,
+    B00000000,
+    B00000000,
+    B00000000,
+    B00000000,
+    B00000000,
+    B00000000,
+    B00000000
+  };
+
+  int filaInicio = 2;
+  int colInicio = 2;
+
+  if (cuadro1 <= encendido) filaInicio = 0; 
+  if (cuadro2 <= encendido) filaInicio = 5; 
+  if (cuadro3 <= encendido) colInicio  = 0; 
+  if (cuadro4 <= encendido) colInicio  = 5; 
+
+  for (int f = 0; f < 3; f++) {
+    for (int c = 0; c < 3; c++) {
+      int filaActual = filaInicio + f;
+      int colActual = colInicio + c;
+      matrizFinal[filaActual] |= (B10000000 >> colActual);
+    }
+  }
+
+  lc.setRow(0, 0, matrizFinal[0]);
+  lc.setRow(0, 1, matrizFinal[1]);
+  lc.setRow(0, 2, matrizFinal[2]);
+  lc.setRow(0, 3, matrizFinal[3]);
+  lc.setRow(0, 4, matrizFinal[4]);
+  lc.setRow(0, 5, matrizFinal[5]);
+  lc.setRow(0, 6, matrizFinal[6]);
+  lc.setRow(0, 7, matrizFinal[7]);
+
+  delay(15); 
+}
